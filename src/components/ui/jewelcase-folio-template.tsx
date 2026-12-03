@@ -274,7 +274,7 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
         <Edge seed="about-top" side="top" tone="paper" />
         <div className="jf-sheet jf-rv">
           <div>
-            <h3 className="jf-h3" {...ed("about.heading")}>{c.about.heading}</h3>
+            <h2 className="jf-h3" {...ed("about.heading")}>{c.about.heading}</h2>
             {c.about.bio.map((t, i) => (
               <p key={i} {...ed("about.bio." + i)}>{rich(t)}</p>
             ))}
