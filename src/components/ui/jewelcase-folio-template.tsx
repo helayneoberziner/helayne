@@ -1,6 +1,7 @@
 "use client"
 import * as React from "react"
 import { EliasHero } from "@/components/ui/elias-hero"
+import { reopenConsent } from "@/lib/consent"
 import { safeHref } from "@/lib/safeHref"
 import { site as defaultSite, type SiteContent, type Photo, type Video } from "@/content/site"
 /*
@@ -420,7 +421,12 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
             )
           })}
         </div>
-        <p className="jf-fine" {...ed("contact.fine")}>{c.contact.fine}</p>
+        {/* O texto vem do painel e pode ainda trazer a frase antiga "sem cookies", falsa depois da tag do Google. */}
+        <p className="jf-fine" {...ed("contact.fine")}>{c.contact.fine.replace(/\s*Este site conta visitas[^.]*\./i, "")}</p>
+        <p className="jf-fine" style={{ marginTop: 8 }}>
+          <a href="/privacidade">Política de privacidade</a> ·{" "}
+          <button type="button" onClick={reopenConsent} style={{ all: "unset", cursor: "pointer", textDecoration: "underline" }}>Preferências de cookies</button>
+        </p>
       </footer>
       )}
     </div>

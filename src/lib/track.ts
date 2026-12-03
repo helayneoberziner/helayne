@@ -1,6 +1,7 @@
+import { getConsent } from "./consent"
 import { supabase } from "./supabase"
 
-// Contador próprio: um id anônimo por navegador, sem cookies de terceiros. Vai para a tabela `events`.
+// Contador próprio: um id anônimo por navegador, só depois do aceite de cookies (LGPD). Vai para a tabela `events`.
 const VISITOR_KEY = "feca_visitor"
 const SKIP_KEY = "feca_no_track" // ligado quando a Helayne entra no /feca, para as próprias visitas não contarem
 
@@ -58,7 +59,7 @@ const source = (): string | null => {
 const device = () => (innerWidth < 640 ? "mobile" : innerWidth < 1024 ? "tablet" : "desktop")
 
 const send = (type: EventType, target?: string) => {
-  if (skip()) return
+  if (skip() || getConsent() !== "granted") return
   void supabase
     .from("events")
     .insert({

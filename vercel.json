@@ -1,5 +1,8 @@
 {
-  "rewrites": [{ "source": "/feca", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/feca", "destination": "/index.html" },
+    { "source": "/privacidade", "destination": "/privacidade.html" }
+  ],
   "headers": [
     { "source": "/feca", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     {
