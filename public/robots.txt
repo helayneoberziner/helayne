@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /feca
+Allow: /
+
+Sitemap: https://helayne.agenciaracun.com/sitemap.xml

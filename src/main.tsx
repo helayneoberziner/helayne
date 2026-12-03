@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy } from "react"
 import { createRoot } from "react-dom/client"
 import App from "./App"
+import { CONSENT_EVENT, getConsent, loadGoogleTag } from "./lib/consent"
 import { installClickTracking, trackView } from "./lib/track"
 import "./index.css"
 
@@ -11,9 +12,18 @@ const isAdminRoute = location.pathname.replace(/\/+$/, "") === "/feca"
 const Edit = lazy(() => import("./editmode/EditMode"))
 const isEdit = !isAdminRoute && new URLSearchParams(location.search).has("edit")
 
+// LGPD: contador próprio e tag do Google só começam depois do "Aceitar" (e param se a pessoa recusar).
 if (!isAdminRoute && !isEdit) {
-  trackView()
-  installClickTracking()
+  let started = false
+  const start = () => {
+    if (started || getConsent() !== "granted") return
+    started = true
+    loadGoogleTag()
+    trackView()
+    installClickTracking()
+  }
+  start()
+  window.addEventListener(CONSENT_EVENT, start)
 }
 
 createRoot(document.getElementById("root")!).render(

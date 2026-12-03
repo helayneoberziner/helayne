@@ -1,6 +1,7 @@
 "use client"
 import * as React from "react"
 import { EliasHero } from "@/components/ui/elias-hero"
+import { reopenConsent } from "@/lib/consent"
 import { safeHref } from "@/lib/safeHref"
 import { trackForm } from "@/lib/track"
 import { site as defaultSite, type SiteContent, type Photo, type Video } from "@/content/site"
@@ -339,7 +340,7 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
         <Edge seed="about-top" side="top" tone="paper" />
         <div className="jf-sheet jf-rv">
           <div>
-            <h3 className="jf-h3" {...ed("about.heading")}>{c.about.heading}</h3>
+            <h2 className="jf-h3" {...ed("about.heading")}>{c.about.heading}</h2>
             {c.about.bio.map((t, i) => (
               <p key={i} {...ed("about.bio." + i)}>{rich(t)}</p>
             ))}
@@ -416,7 +417,7 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
       <section className={"jf-paper jf-kit2" + off("mediaKit")} data-edit-section="mediaKit">
         <Edge seed="kit-top" side="top" tone="paper" />
         <Head path="mediaKit" a={c.mediaKit.a} b={c.mediaKit.b} note={c.mediaKit.note} />
-        <div className="jf-stats">
+        <div className={"jf-stats" + (audience.length ? " jf-stats2" : "")}>
           {c.mediaKit.socials.map((s, i) => (
             <a key={s.network} className="jf-stat jf-rv" {...ed("mediaKit.socials." + i)} href={safeHref(s.url) || undefined} target="_blank" rel="noopener">
               <span className="jf-stat-net" {...ed("mediaKit.socials." + i + ".network")}>{s.network}</span>
@@ -429,23 +430,22 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
                   </span>
                 ))}
               </span>
+              {/* Público e alcance vêm do Insights do Instagram: ficam no card dele. */}
+              {audience.length && s.network === "Instagram" ? (
+                <dl className="jf-aud">
+                  {c.mediaKit.audience.items.map((m, k) =>
+                    m.value.trim() ? (
+                      <div key={m.label}>
+                        <dt {...ed("mediaKit.audience.items." + k + ".label")}>{m.label}</dt>
+                        <dd {...ed("mediaKit.audience.items." + k + ".value")}>{m.value}</dd>
+                      </div>
+                    ) : null
+                  )}
+                </dl>
+              ) : null}
             </a>
           ))}
-          {audience.length ? (
-            <div className="jf-stat jf-rv">
-              <span className="jf-stat-net" {...ed("mediaKit.audience.title")}>{c.mediaKit.audience.title}</span>
-              <dl className="jf-aud">
-                {c.mediaKit.audience.items.map((m, i) =>
-                  m.value.trim() ? (
-                    <div key={m.label}>
-                      <dt {...ed("mediaKit.audience.items." + i + ".label")}>{m.label}</dt>
-                      <dd {...ed("mediaKit.audience.items." + i + ".value")}>{m.value}</dd>
-                    </div>
-                  ) : null
-                )}
-              </dl>
-            </div>
-          ) : (
+          {audience.length ? null : (
             <div className="jf-stat jf-stat-soon jf-rv">
               <Sparkle className="jf-soon-spk" />
               <span className="jf-stat-net" {...ed("mediaKit.soonTitle")}>{c.mediaKit.soonTitle}</span>
@@ -486,7 +486,12 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
             )
           })}
         </div>
-        <p className="jf-fine" {...ed("contact.fine")}>{c.contact.fine}</p>
+        {/* O texto vem do painel e pode ainda trazer a frase antiga "sem cookies", falsa depois da tag do Google. */}
+        <p className="jf-fine" {...ed("contact.fine")}>{c.contact.fine.replace(/\s*Este site conta visitas[^.]*\./i, "")}</p>
+        <p className="jf-fine" style={{ marginTop: 8 }}>
+          <a href="/privacidade">Política de privacidade</a> ·{" "}
+          <button type="button" onClick={reopenConsent} style={{ all: "unset", cursor: "pointer", textDecoration: "underline" }}>Preferências de cookies</button>
+        </p>
       </footer>
       )}
     </div>
@@ -787,6 +792,7 @@ a.jf-stat:hover{transform:translateY(-3px)}
 .jf-vids{grid-template-columns:repeat(4,1fr)}
 .jf-svc{grid-template-columns:1fr 1fr}
 .jf-stats{grid-template-columns:repeat(3,1fr)}
+.jf-stats.jf-stats2{grid-template-columns:repeat(2,1fr)}
 .jf-contacts{grid-template-columns:repeat(4,1fr)}
 .jf-polaroid{margin-top:0}
 }
