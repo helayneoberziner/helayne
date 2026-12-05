@@ -68,7 +68,7 @@ export type AutoMetrics = {
   readAt: string
   instagram: { followers: number | null; posts: number | null }
   tiktok: { followers: number | null; likes: number | null; videos: number | null }
-  youtube?: { subscribers: number | null; videos: number | null }
+  youtube?: { subscribers: number | null; videos: number | null; views?: number | null }
   status?: { instagram: string; tiktok: string; youtube?: string }
 }
 
@@ -81,7 +81,7 @@ export const applyMetrics = (content: SiteContent, m: AutoMetrics | null | undef
   const read: Record<string, Record<string, number | null>> = {
     Instagram: { seguidores: m.instagram.followers, posts: m.instagram.posts },
     TikTok: { seguidores: m.tiktok.followers, curtidas: m.tiktok.likes, vídeos: m.tiktok.videos },
-    YouTube: { inscritos: m.youtube?.subscribers ?? null, vídeos: m.youtube?.videos ?? null },
+    YouTube: { inscritos: m.youtube?.subscribers ?? null, vídeos: m.youtube?.videos ?? null, visualizações: m.youtube?.views ?? null },
   }
   let used = false
   for (const s of next.mediaKit.socials)

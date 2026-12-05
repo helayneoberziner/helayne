@@ -59,7 +59,7 @@ export default function Numbers() {
 
   const useAuto = auto?.auto ?? true
   const toggleAuto = async (on: boolean) => {
-    const value: AutoMetrics = { ...(auto ?? { readAt: new Date().toISOString(), instagram: { followers: null, posts: null }, tiktok: { followers: null, likes: null, videos: null }, youtube: { subscribers: null, videos: null } }), auto: on }
+    const value: AutoMetrics = { ...(auto ?? { readAt: new Date().toISOString(), instagram: { followers: null, posts: null }, tiktok: { followers: null, likes: null, videos: null }, youtube: { subscribers: null, videos: null, views: null } }), auto: on }
     const { error } = await supabase.from("site_settings").upsert({ key: "metrics", value, updated_at: new Date().toISOString() })
     if (!error) setAuto(value)
     setAutoMsg(error ? "Não consegui salvar a escolha." : on ? "Leitura automática ligada." : "Leitura automática desligada: vale só o que você digitar abaixo.")

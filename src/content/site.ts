@@ -248,6 +248,7 @@ export const site: SiteContent = {
         metrics: [
           { label: "inscritos", value: "23" },
           { label: "vídeos", value: "10" },
+          { label: "visualizações", value: "11.514" },
         ],
       },
     ],

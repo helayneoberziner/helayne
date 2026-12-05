@@ -419,7 +419,7 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
         <Head path="mediaKit" a={c.mediaKit.a} b={c.mediaKit.b} note={c.mediaKit.note} />
         <div className={"jf-stats"}>
           {c.mediaKit.socials.map((s, i) => (
-            <a key={s.network} className="jf-stat jf-rv" {...ed("mediaKit.socials." + i)} href={safeHref(s.url) || undefined} target="_blank" rel="noopener">
+            <div key={s.network} className="jf-stat jf-rv" {...ed("mediaKit.socials." + i)}>
               <span className="jf-stat-net" {...ed("mediaKit.socials." + i + ".network")}>
                 {s.network}
                 {s.isNew ? <em className="jf-new">novo</em> : null}
@@ -446,7 +446,12 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
                   )}
                 </dl>
               ) : null}
-            </a>
+              {safeHref(s.url) ? (
+                <a className="jf-stat-go" href={safeHref(s.url)} target="_blank" rel="noopener">
+                  Ver perfil no {s.network} →
+                </a>
+              ) : null}
+            </div>
           ))}
           {audience.length ? null : (
             <div className="jf-stat jf-stat-soon jf-rv">
@@ -775,8 +780,9 @@ const CSS_EXTRA = `
 .jf-svc-tape{position:absolute;top:-14px;left:18px}
 .jf-stats{display:grid;gap:clamp(22px,2.6vw,32px);grid-template-columns:1fr;max-width:1100px;margin:0 auto}
 .jf-root .jf-stat{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--paper-ink);color:var(--cream);padding:clamp(20px,2.4vw,30px);box-shadow:8px 8px 0 var(--pink)}
-a.jf-stat{transition:opacity .7s ease,translate .8s cubic-bezier(.2,.8,.2,1),transform .25s ease}
-a.jf-stat:hover{transform:translateY(-3px)}
+.jf-stat-go{align-self:flex-start;margin-top:auto;padding:11px 20px;border-radius:99px;background:var(--pink);color:var(--paper-ink);font:700 13px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;transition:transform .25s ease,background .25s}
+.jf-stat-nums{margin-bottom:18px}
+.jf-stat-go:hover{transform:translateY(-2px);background:#f2a6c0}
 .jf-stat-net{font-family:JfBlack,Inter,sans-serif;text-transform:uppercase;font-size:clamp(22px,2.6vw,34px);line-height:1;color:#f2a6c0}
 .jf-stat-handle{font-size:13px;opacity:.7}
 .jf-new{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 9px;border-radius:99px;background:var(--pink);color:var(--paper-ink);font:700 11px/1.2 Inter,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-3deg)}

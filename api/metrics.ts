@@ -19,7 +19,7 @@ type Metrics = {
   readAt: string
   instagram: { followers: Num; posts: Num }
   tiktok: { followers: Num; likes: Num; videos: Num }
-  youtube: { subscribers: Num; videos: Num }
+  youtube: { subscribers: Num; videos: Num; views: Num }
   status: { instagram: string; tiktok: string; youtube: string }
 }
 
@@ -60,10 +60,19 @@ const readYouTube = async (): Promise<{ data: Metrics["youtube"]; ok: boolean }>
     // Cookies de consentimento evitam a tela de aviso que a YouTube mostra a servidores na Europa.
     const html = await page(`https://www.youtube.com/@${YOUTUBE}`, { cookie: "CONSENT=YES+1; SOCS=CAI" })
     const m = html.match(/"accessibilityLabel":"([\d.,KkMm]+) subscribers?, ([\d.,KkMm]+) videos?"/)
-    if (!m) return { data: { subscribers: null, videos: null }, ok: false }
-    return { data: { subscribers: parseCount(m[1]), videos: parseCount(m[2]) }, ok: true }
+    if (!m) return { data: { subscribers: null, videos: null, views: null }, ok: false }
+    // Total de visualizações só aparece na aba "Sobre"; se falhar, só esse número fica como estava.
+    let views: Num = null
+    try {
+      const about = await page(`https://www.youtube.com/@${YOUTUBE}/about`, { cookie: "CONSENT=YES+1; SOCS=CAI" })
+      const v = about.match(/"viewCountText":"([\d.,KkMm]+) views?"/)
+      views = v ? parseCount(v[1]) : null
+    } catch {
+      /* mantém o anterior */
+    }
+    return { data: { subscribers: parseCount(m[1]), videos: parseCount(m[2]), views }, ok: true }
   } catch {
-    return { data: { subscribers: null, videos: null }, ok: false }
+    return { data: { subscribers: null, videos: null, views: null }, ok: false }
   }
 }
 
