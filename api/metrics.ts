@@ -1,6 +1,6 @@
 /*
- * Leitura semanal dos números públicos dos perfis (Vercel Cron, segunda 08h de Brasília) e botão "Ler agora" da aba Números.
- * Lê só as páginas públicas, uma vez por semana, para não tomar bloqueio. Instagram costuma recusar leitura automática:
+ * Leitura diária dos números públicos dos perfis (Vercel Cron, todo dia 08h de Brasília) e botão "Ler agora" da aba Números.
+ * Lê só as páginas públicas, uma vez por dia, para não tomar bloqueio. Instagram costuma recusar leitura automática:
  * quando falha, o número anterior fica e o painel avisa. Resultado em site_settings, chave "metrics".
  *
  * Variáveis na Vercel: CRON_SECRET (o cron envia sozinho) e SUPABASE_SERVICE_ROLE_KEY (para o cron gravar sem login).
@@ -10,6 +10,7 @@ const SB = process.env.VITE_SUPABASE_URL ?? "https://ejledeusgkdwfnxydbku.supaba
 const ANON = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_oMk7EO8dhmI6p8PjN4772A_EgkWp7Uy"
 const INSTAGRAM = "helayne_oberziner"
 const TIKTOK = "helayne_oberziner"
+const YOUTUBE = "helayne_oberziner"
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
 type Num = number | null
@@ -18,7 +19,8 @@ type Metrics = {
   readAt: string
   instagram: { followers: Num; posts: Num }
   tiktok: { followers: Num; likes: Num; videos: Num }
-  status: { instagram: string; tiktok: string }
+  youtube: { subscribers: Num; videos: Num }
+  status: { instagram: string; tiktok: string; youtube: string }
 }
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } })
@@ -50,6 +52,18 @@ const readTikTok = async (): Promise<{ data: Metrics["tiktok"]; ok: boolean }> =
     return { data, ok: data.followers !== null }
   } catch {
     return { data: empty, ok: false }
+  }
+}
+
+const readYouTube = async (): Promise<{ data: Metrics["youtube"]; ok: boolean }> => {
+  try {
+    // Cookies de consentimento evitam a tela de aviso que a YouTube mostra a servidores na Europa.
+    const html = await page(`https://www.youtube.com/@${YOUTUBE}`, { cookie: "CONSENT=YES+1; SOCS=CAI" })
+    const m = html.match(/"accessibilityLabel":"([\d.,KkMm]+) subscribers?, ([\d.,KkMm]+) videos?"/)
+    if (!m) return { data: { subscribers: null, videos: null }, ok: false }
+    return { data: { subscribers: parseCount(m[1]), videos: parseCount(m[2]) }, ok: true }
+  } catch {
+    return { data: { subscribers: null, videos: null }, ok: false }
   }
 }
 
@@ -96,7 +110,7 @@ const run = async (req: Request): Promise<Response> => {
   if (!prevRes.ok) return json({ error: "não consegui ler o banco", detail: await prevRes.text() }, 500)
   const prev = ((await prevRes.json()) as { value: Metrics }[])[0]?.value
 
-  const [ig, tt] = await Promise.all([readInstagram(), readTikTok()])
+  const [ig, tt, yt] = await Promise.all([readInstagram(), readTikTok(), readYouTube()])
   // Número que não deu para ler mantém o valor anterior em vez de apagar.
   const keep = <T extends Record<string, Num>>(now: T, old?: T): T => Object.fromEntries(Object.entries(now).map(([k, v]) => [k, v ?? old?.[k] ?? null])) as T
   const value: Metrics = {
@@ -104,7 +118,8 @@ const run = async (req: Request): Promise<Response> => {
     readAt: new Date().toISOString(),
     instagram: keep(ig.data, prev?.instagram),
     tiktok: keep(tt.data, prev?.tiktok),
-    status: { instagram: ig.ok ? "ok" : "bloqueado", tiktok: tt.ok ? "ok" : "bloqueado" },
+    youtube: keep(yt.data, prev?.youtube),
+    status: { instagram: ig.ok ? "ok" : "bloqueado", tiktok: tt.ok ? "ok" : "bloqueado", youtube: yt.ok ? "ok" : "bloqueado" },
   }
   const save = await fetch(`${SB}/rest/v1/site_settings?on_conflict=key`, {
     method: "POST",

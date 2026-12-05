@@ -28,6 +28,8 @@ export type SocialStat = {
   network: string
   handle: string
   url: string
+  /** Perfil recém-criado: mostra a etiqueta "novo" no card do media kit. */
+  isNew?: boolean
   metrics: Metric[]
 }
 
@@ -168,7 +170,7 @@ export const site: SiteContent = {
     facts: [
       { label: "Nichos", value: "Lifestyle • Moda • Humor" },
       { label: "Cidade", value: "Blumenau, SC" },
-      { label: "Redes", value: "Instagram e TikTok" },
+      { label: "Redes", value: "Instagram, TikTok e YouTube" },
       { label: "Também", value: "Co-fundadora da Racun Filmes" },
     ],
     photo: { src: "/img/selfie.webp", alt: "Selfie de Helayne Oberziner" },
@@ -238,6 +240,16 @@ export const site: SiteContent = {
           { label: "vídeos", value: "133" },
         ],
       },
+      {
+        network: "YouTube",
+        handle: "@helayne_oberziner",
+        url: "https://www.youtube.com/@helayne_oberziner",
+        isNew: true,
+        metrics: [
+          { label: "inscritos", value: "23" },
+          { label: "vídeos", value: "10" },
+        ],
+      },
     ],
     soonTitle: "Em breve",
     soon: ["Perfil do público (idade, gênero e cidade)", "Alcance", "Engajamento"],
@@ -260,6 +272,7 @@ export const site: SiteContent = {
       { label: "E-mail", value: EMAIL, href: "mailto:" + EMAIL },
       { label: "Instagram", value: "@helayne_oberziner", href: "https://www.instagram.com/helayne_oberziner/" },
       { label: "TikTok", value: "@helayne_oberziner", href: "https://www.tiktok.com/@helayne_oberziner" },
+      { label: "YouTube", value: "@helayne_oberziner", href: "https://www.youtube.com/@helayne_oberziner" },
       { label: "Cidade", value: "Blumenau, SC", href: "mailto:" + EMAIL + "?subject=Parceria" },
     ],
     fine: "© 2026 Helayne Oberziner · Blumenau, SC · Métricas públicas lidas em 24/11/2026. Estatísticas de visita só com o seu consentimento.",

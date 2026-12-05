@@ -417,10 +417,13 @@ export default function JewelcaseFolioTemplate({ content = defaultSite, height =
       <section className={"jf-paper jf-kit2" + off("mediaKit")} data-edit-section="mediaKit">
         <Edge seed="kit-top" side="top" tone="paper" />
         <Head path="mediaKit" a={c.mediaKit.a} b={c.mediaKit.b} note={c.mediaKit.note} />
-        <div className={"jf-stats" + (audience.length ? " jf-stats2" : "")}>
+        <div className={"jf-stats"}>
           {c.mediaKit.socials.map((s, i) => (
             <a key={s.network} className="jf-stat jf-rv" {...ed("mediaKit.socials." + i)} href={safeHref(s.url) || undefined} target="_blank" rel="noopener">
-              <span className="jf-stat-net" {...ed("mediaKit.socials." + i + ".network")}>{s.network}</span>
+              <span className="jf-stat-net" {...ed("mediaKit.socials." + i + ".network")}>
+                {s.network}
+                {s.isNew ? <em className="jf-new">novo</em> : null}
+              </span>
               <span className="jf-stat-handle" {...ed("mediaKit.socials." + i + ".handle")}>{s.handle}</span>
               <span className="jf-stat-nums">
                 {s.metrics.map((m, j) => (
@@ -776,6 +779,7 @@ a.jf-stat{transition:opacity .7s ease,translate .8s cubic-bezier(.2,.8,.2,1),tra
 a.jf-stat:hover{transform:translateY(-3px)}
 .jf-stat-net{font-family:JfBlack,Inter,sans-serif;text-transform:uppercase;font-size:clamp(22px,2.6vw,34px);line-height:1;color:#f2a6c0}
 .jf-stat-handle{font-size:13px;opacity:.7}
+.jf-new{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 9px;border-radius:99px;background:var(--pink);color:var(--paper-ink);font:700 11px/1.2 Inter,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-3deg)}
 .jf-stat-nums{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
 .jf-stat-nums span{display:flex;flex-direction:column;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.95}
 .jf-stat-nums b{font-family:JfBlack,Inter,sans-serif;font-size:clamp(32px,3.6vw,48px);line-height:1.05;font-weight:400;letter-spacing:0;color:var(--cream)}
@@ -791,8 +795,7 @@ a.jf-stat:hover{transform:translateY(-3px)}
 .jf-mosaic{grid-template-columns:repeat(3,1fr)}
 .jf-vids{grid-template-columns:repeat(4,1fr)}
 .jf-svc{grid-template-columns:1fr 1fr}
-.jf-stats{grid-template-columns:repeat(3,1fr)}
-.jf-stats.jf-stats2{grid-template-columns:repeat(2,1fr)}
+.jf-stats{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .jf-contacts{grid-template-columns:repeat(4,1fr)}
 .jf-polaroid{margin-top:0}
 }

@@ -62,13 +62,14 @@ export const applyMedia = (content: SiteContent, rows: MediaRow[], urlOf: (path:
   return next
 }
 
-/** Leitura semanal dos perfis (api/metrics.ts), chave "metrics" em site_settings. `auto: false` = só vale o que foi digitado na aba Números. */
+/** Leitura diária dos perfis (api/metrics.ts), chave "metrics" em site_settings. `auto: false` = só vale o que foi digitado na aba Números. */
 export type AutoMetrics = {
   auto: boolean
   readAt: string
   instagram: { followers: number | null; posts: number | null }
   tiktok: { followers: number | null; likes: number | null; videos: number | null }
-  status?: { instagram: string; tiktok: string }
+  youtube?: { subscribers: number | null; videos: number | null }
+  status?: { instagram: string; tiktok: string; youtube?: string }
 }
 
 const nf = new Intl.NumberFormat("pt-BR")
@@ -80,6 +81,7 @@ export const applyMetrics = (content: SiteContent, m: AutoMetrics | null | undef
   const read: Record<string, Record<string, number | null>> = {
     Instagram: { seguidores: m.instagram.followers, posts: m.instagram.posts },
     TikTok: { seguidores: m.tiktok.followers, curtidas: m.tiktok.likes, vídeos: m.tiktok.videos },
+    YouTube: { inscritos: m.youtube?.subscribers ?? null, vídeos: m.youtube?.videos ?? null },
   }
   let used = false
   for (const s of next.mediaKit.socials)
@@ -94,6 +96,12 @@ export const applyMetrics = (content: SiteContent, m: AutoMetrics | null | undef
   return next
 }
 
+/** Lista salva no painel substitui a padrão inteira: perfis novos do padrão (ex.: YouTube) entram no fim se faltarem. */
+export const withDefaultSocials = (kit: SiteContent["mediaKit"], defaults: SiteContent["mediaKit"]): SiteContent["mediaKit"] => {
+  const missing = defaults.socials.filter((d) => !kit.socials.some((s) => s.network === d.network))
+  return missing.length ? { ...kit, socials: [...kit.socials, ...structuredClone(missing)] } : kit
+}
+
 export const fetchSiteContent = async (defaults: SiteContent): Promise<SiteContent> => {
   const [settings, media, metrics] = await Promise.all([
     supabase.from("site_settings").select("value").eq("key", SETTINGS_KEY).maybeSingle(),
@@ -101,7 +109,10 @@ export const fetchSiteContent = async (defaults: SiteContent): Promise<SiteConte
     supabase.from("site_settings").select("value").eq("key", "metrics").maybeSingle(),
   ])
   let content = defaults
-  if (settings.data?.value) content = deepMerge(defaults, settings.data.value)
+  if (settings.data?.value) {
+    content = deepMerge(defaults, settings.data.value)
+    content = { ...content, mediaKit: withDefaultSocials(content.mediaKit, defaults.mediaKit) }
+  }
   if (media.data?.length) content = applyMedia(content, media.data as MediaRow[])
   return applyMetrics(content, metrics.data?.value as AutoMetrics | undefined)
 }

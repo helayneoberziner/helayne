@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { site, type SiteContent } from "@/content/site"
-import { SETTINGS_KEY, deepMerge, type AutoMetrics } from "@/lib/siteContent"
+import { SETTINGS_KEY, deepMerge, withDefaultSocials, type AutoMetrics } from "@/lib/siteContent"
 import { supabase } from "@/lib/supabase"
 import { btn, card, field } from "./ui"
 
@@ -31,7 +31,7 @@ export default function Numbers() {
       .maybeSingle()
       .then(({ data }) => {
         setSaved((data?.value as Saved | null) ?? {})
-        setKit(deepMerge(site, data?.value).mediaKit)
+        setKit(withDefaultSocials(deepMerge(site, data?.value).mediaKit, site.mediaKit))
       })
   }, [])
 
@@ -59,7 +59,7 @@ export default function Numbers() {
 
   const useAuto = auto?.auto ?? true
   const toggleAuto = async (on: boolean) => {
-    const value: AutoMetrics = { ...(auto ?? { readAt: new Date().toISOString(), instagram: { followers: null, posts: null }, tiktok: { followers: null, likes: null, videos: null } }), auto: on }
+    const value: AutoMetrics = { ...(auto ?? { readAt: new Date().toISOString(), instagram: { followers: null, posts: null }, tiktok: { followers: null, likes: null, videos: null }, youtube: { subscribers: null, videos: null } }), auto: on }
     const { error } = await supabase.from("site_settings").upsert({ key: "metrics", value, updated_at: new Date().toISOString() })
     if (!error) setAuto(value)
     setAutoMsg(error ? "Não consegui salvar a escolha." : on ? "Leitura automática ligada." : "Leitura automática desligada: vale só o que você digitar abaixo.")
@@ -76,7 +76,7 @@ export default function Numbers() {
       }
       const v = (await r.json()) as AutoMetrics
       setAuto(v)
-      const blocked = Object.entries(v.status ?? {}).filter(([, s]) => s !== "ok").map(([n]) => (n === "instagram" ? "Instagram" : "TikTok"))
+      const blocked = Object.entries(v.status ?? {}).filter(([, s]) => s !== "ok").map(([n]) => (n === "instagram" ? "Instagram" : n === "youtube" ? "YouTube" : "TikTok"))
       setAutoMsg(blocked.length ? `Não consegui ler ${blocked.join(" e ")} agora (o perfil recusou a leitura). Mantive o número anterior; digite abaixo se quiser.` : "Pronto! Números lidos dos perfis.")
     } catch (e) {
       setAutoMsg(`Não consegui ler agora (${e instanceof Error ? e.message.slice(0, 200) : "erro"}). Tente de novo em alguns minutos.`)
@@ -90,7 +90,7 @@ export default function Numbers() {
       <section className={card}>
         <h2 className="mb-1 font-bold">Leitura automática dos perfis</h2>
         <p className="mb-3 text-sm text-neutral-600">
-          Toda segunda-feira o site lê os números públicos do Instagram e do TikTok. O Instagram às vezes recusa; nesse caso fica o último número e você pode digitar abaixo.
+          Todo dia o site lê os números públicos do Instagram, do TikTok e do YouTube. O Instagram às vezes recusa; nesse caso fica o último número e você pode digitar abaixo.
           {when ? ` Última leitura: ${when}.` : " Ainda não houve leitura."}
         </p>
         <label className="mb-3 flex min-h-11 items-center gap-2 text-sm">
