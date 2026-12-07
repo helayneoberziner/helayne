@@ -8,13 +8,15 @@ import Leads, { countUnread } from "./Leads"
 import Links from "./Links"
 import MediaManager from "./MediaManager"
 import Numbers from "./Numbers"
+import Proposals from "./Proposals"
 import { btn, btnGhost, field } from "./ui"
 
-type Tab = "visitas" | "contatos" | "midia" | "numeros" | "conteudo" | "links"
+type Tab = "visitas" | "contatos" | "orcamentos" | "midia" | "numeros" | "conteudo" | "links"
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "visitas", label: "Visitas" },
   { id: "contatos", label: "Contatos" },
+  { id: "orcamentos", label: "Orçamentos" },
   { id: "midia", label: "Fotos e vídeos" },
   { id: "numeros", label: "Números" },
   { id: "conteudo", label: "Textos" },
@@ -181,6 +183,7 @@ export default function Admin() {
       <main className="mx-auto max-w-5xl p-4 pb-24">
         {tab === "visitas" && <Analytics />}
         {tab === "contatos" && <Leads onChange={refreshUnread} />}
+        {tab === "orcamentos" && <Proposals />}
         {tab === "midia" && <MediaManager />}
         {tab === "numeros" && <Numbers />}
         {tab === "conteudo" && <ContentEditor />}

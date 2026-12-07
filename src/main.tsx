@@ -10,10 +10,13 @@ const Admin = lazy(() => import("./admin/Admin"))
 const isAdminRoute = location.pathname.replace(/\/+$/, "") === "/feca"
 // ?edit abre o modo edição visual (só admin logado vê); o código dele só baixa nesse caso.
 const Edit = lazy(() => import("./editmode/EditMode"))
+// /orcamento/<slug>: orçamento publicado para a marca (página própria, sem o site e sem contador de visitas).
+const Proposal = lazy(() => import("./proposal/ProposalPage"))
+const isProposal = location.pathname.startsWith("/orcamento/")
 const isEdit = !isAdminRoute && new URLSearchParams(location.search).has("edit")
 
 // LGPD: contador próprio e tag do Google só começam depois do "Aceitar" (e param se a pessoa recusar).
-if (!isAdminRoute && !isEdit) {
+if (!isAdminRoute && !isEdit && !isProposal) {
   let started = false
   const start = () => {
     if (started || getConsent() !== "granted") return
@@ -28,8 +31,8 @@ if (!isAdminRoute && !isEdit) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {isAdminRoute || isEdit ? (
-      <Suspense fallback={null}>{isAdminRoute ? <Admin /> : <Edit />}</Suspense>
+    {isAdminRoute || isEdit || isProposal ? (
+      <Suspense fallback={null}>{isAdminRoute ? <Admin /> : isProposal ? <Proposal /> : <Edit />}</Suspense>
     ) : (
       <App />
     )}
